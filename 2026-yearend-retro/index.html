@@ -106,6 +106,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--c1);
 .fl>span,.gh{font-size:14px;font-weight:600}
 .fl:has(input){flex:1 1 100%}.fl:has(input)>span{flex:none;width:10.5em}
 .gh{flex:1 1 100%;margin-top:10px}
+@media(max-width:600px){.fl:has(input){flex-wrap:wrap;gap:4px}.fl:has(input)>span{width:100%}.fl:has(input)>input{flex:1 1 100%}}
 /* 일 돌아보기 · 영향 기록: 기록 하나를 테두리 카드로 묶어 서로 확실히 나누고, 카드 안에는 가로줄 없이 간격으로만 나눔 */
 #b-clog .it,#b-slog .it,#b-goals .it{border:1px solid var(--line2);border-radius:14px;padding:12px 6px 14px 14px;margin-top:12px}
 .x{border:0;background:none;width:44px;padding:0;font-size:22px;flex:none}
@@ -124,6 +125,7 @@ select.ld[data-v="3"]{border-color:var(--c1);background:var(--c1);color:var(--on
 .br b{text-align:right}
 footer{border-top:1px solid var(--line)}footer a,.steps a{color:inherit}
 .steps{margin:6px 0 14px;padding-left:1.3em}.steps li{margin:4px 0}
+.aib{display:flex;flex-wrap:wrap;gap:8px}.aist{font-weight:600;min-height:1.65em;margin-top:8px}
 /* 테마 고르기(사이드바 도구 맨 위) · 말풍선은 파스텔 테마에서만 보임 */
 .thm{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
 .thm span{font-size:14px;font-weight:600;margin-right:4px}
@@ -226,7 +228,7 @@ footer{border-top:1px solid var(--line)}footer a,.steps a{color:inherit}
  <div class="bk"><h3>영역 살펴보기</h3><p class="mute">일곱 영역을 훑어보며 내년에 마음이 가는 곳을 찾아요.</p><div class="areas" id="areas"></div></div>
  <div class="bk"><h3>목표 적기</h3><p class="mute">영역과 방향(더 하기 · 유지하기 · 고치기)을 고르고 목표를 적어요. 숫자로 확인할 수 있으면 정량, 아니면 정성 목표예요.</p><p class="fd" id="gfd"></p><div id="b-goals" data-bare></div></div>
  <div class="bk"><h3>분기별 목표</h3><p class="mute">목표마다 할 분기를 고르면 여기 모여요. 한 분기에 몰리지 않게 나눠 봐요.</p><div class="qb" id="qb"></div></div>
- <div class="bk"><h3>AI에게 내 회고 보여주기</h3><p class="mute">다 적었다면 내 기록을 AI에게 보여주고, 새해 계획에 대한 의견을 들어 봐요. 무료로 할 수 있어요.</p><ol class="steps"><li>아래 <b>‘AI에게 보여줄 글 복사’</b>를 눌러요. AI에게 하는 부탁 글과 내 기록 요약이 함께 복사돼요.</li><li><a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a>를 열고 로그인해요. 처음이면 이메일로 무료 가입할 수 있어요.</li><li>입력칸에 붙여넣고(Windows는 Ctrl+V, Mac은 ⌘+V) 보내요.</li></ol><p><button data-act="ai">AI에게 보여줄 글 복사</button></p><p class="mute">붙여넣은 글은 AI 서비스로 보내져요. 남에게 보이고 싶지 않은 내용은 지우고 보내세요.</p></div>
+ <div class="bk"><h3>AI에게 내 회고 보여주기</h3><p class="mute">다 적었다면 내 기록을 AI에게 보여주고, 새해 계획에 대한 의견을 들어 봐요. 무료로 할 수 있어요.</p><ol class="steps"><li>아래 <b>‘AI에게 보여줄 글 복사’</b>를 눌러요. AI에게 하는 부탁 글과 내 기록 요약이 함께 복사돼요.</li><li><a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a>를 열고 로그인해요. 처음이면 이메일로 무료 가입할 수 있어요.</li><li>입력칸에 붙여넣고 보내요. 휴대폰은 입력칸을 꾹 눌러 ‘붙여넣기’, Windows는 Ctrl+V, Mac은 ⌘+V.</li></ol><p class="aib"><button data-act="ai">AI에게 보여줄 글 복사</button><button data-act="copy">요약 복사</button></p><p id="aist" class="aist" role="status" aria-live="polite"></p><p class="mute">붙여넣은 글은 AI 서비스로 보내져요. 남에게 보이고 싶지 않은 내용은 지우고 보내세요.</p></div>
 </div></section>
 </main>
 <footer class="band"><div class="wrap mute"><p><b>기록은 이 기기의 브라우저에만 저장돼요.</b> 브라우저 기록을 지우면 사라지니, 다 쓰면 ‘요약 복사’로 메모장에 보관해 두세요.</p><p>만든 곳: <a href="https://www.instagram.com/petri.lab/" target="_blank" rel="noopener">Petri @petri.lab</a> · 방구석 AI 실험실</p></div></footer>
@@ -244,8 +246,8 @@ const AREA=['일','사고','관계','자기관리','생활','경험','경제'],
 const SL={m:'월',l:'일의 양',q:'분기',k:'종류',c:'분야',f:'얼마나 자주'};
 // 목록 정의: [제목, [필드키, 타입(s 고르기 · t 글 · c 체크 · x 여러 개 고르기), 보기 또는 안내문, 칸 이름(있으면 늘 보임), 그 앞에 붙일 묶음 제목]]
 const LS={
- clog:['2026년 일 돌아보기',[['m','s',MON,'월'],['l','s',LOAD,'업무 난이도'],['t','t','예: 시스템 이관 마감','업무 내용'],
-  ['g','t','예: 중간 발표에서 방향을 인정받음','Good (잘한 점)','구분'],['b','t','예: 할 일 순서가 자주 바뀜','BottleNeck (막힌 점)'],['n','t','예: 범위를 먼저 정했어야 함','Comment (느낀 점)']]],
+ clog:['2026년 일 돌아보기',[['m','s',MON,'월'],['l','s',LOAD,'일의 양'],['t','t','예: 시스템 이관 마감','업무 내용'],
+  ['g','t','예: 중간 발표에서 방향을 인정받음','잘한 점','돌아보기'],['b','t','예: 할 일 순서가 자주 바뀜','막힌 점'],['n','t','예: 범위를 먼저 정했어야 함','느낀 점']]],
  cgain:['힘이 나는 때',[['t','t','예: 맡은 범위와 목표가 분명할 때']]],
  cdrain:['지치는 때',[['t','t','예: 할 일 순서가 자주 바뀔 때']]],
  axes:['키우고 싶은 능력',[['t','t','예: 데이터로 판단하는 능력']]],
@@ -276,7 +278,7 @@ const fromV1=o=>{const s=blank(),tx=t=>({t}),lg=k=>t=>({m:null,l:null,k,t});
 const norm=d=>{const s=!d||typeof d!='object'?blank():d.v>=2?{...blank(),...d}:fromV1(d);
  // v2 → v3: '흔들린 것'의 '운동·쉼'(1번)이 '운동'(1)·'쉼'(2)으로 나뉨 → 예전 1번은 둘 다로, 그 뒤 번호는 하나씩 밀림
  if(s.v==2){for(const it of s.slog)it.e=(it.e||[]).flatMap(j=>j==1?[1,2]:j>1?[j+1]:[j]);s.v=3}
- // 예전 일 기록(구분 하나 + 글)은 글을 그 구분 칸(Good·BottleNeck·Comment)으로 옮김
+ // 예전 일 기록(구분 하나 + 글)은 글을 그 구분 칸(잘한 점·막힌 점·느낀 점)으로 옮김
  for(const it of s.clog)if(it.k!=null){const f='gbn'[it.k];if(!it[f]){it[f]=it.t;it.t=''}delete it.k}
  // 예전 생활 기록(월·일의 양·종류 + 글)은 종류별 목록으로 글만 옮김 (종류가 없던 글은 기억에 남는 일로)
  for(const it of s.llog||[])if(it.t)s[['lgood','lmem','lhard'][it.k]??'lmem'].push({t:it.t});delete s.llog;
@@ -315,13 +317,13 @@ const KEY='review-build-2026',OLD='annual-review-2026';
 // 고른 달은 테마처럼 이 브라우저에 기억 (처음엔 이번 달)
 const SEL='rb-sel',sel0=(()=>{try{const v=localStorage.getItem(SEL);if(/^([0-9]|1[01])$/.test(v))return+v}catch{}return new Date().getMonth()})();
 let S=blank(),sel=sel0,hist=[];
-const st=t=>$('st').textContent=t;
+const st=t=>{$('st').textContent=t;const a=$('aist');if(a)a.textContent=t};
 const get=p=>p.split('.').reduce((o,k)=>o?.[k],S);
 const set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],S)[l]=v};
 function snap(){const j=JSON.stringify(S);if(hist.at(-1)!==j){hist.push(j);if(hist.length>80)hist.shift()}$('undo').disabled=false}
 
 // 저장: 이 브라우저에 바로
-function save(){try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),s:S}));st('이 브라우저에 저장됨')}catch{st('저장이 안 돼요 · 브라우저 설정을 확인해 주세요')}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),s:S}));$('st').textContent='이 브라우저에 저장됨'}catch{st('저장이 안 돼요 · 브라우저 설정을 확인해 주세요')}}
 
 const row=(k,it,i)=>`<li class="it"><div class="f">${LS[k][1].map(([f,ty,o,lb,hd])=>{const p=`${k}.${i}.${f}`,n=lb||SL[f];
  const c=ty=='s'?`<select data-p="${p}"${f=='l'?' class="ld"':''} aria-label="${n}"><option value="">${lb?'고르기':n}</option>${o.map((x,j)=>`<option value="${j}">${x}</option>`).join('')}</select>`
@@ -364,7 +366,7 @@ function paint(){
  $('f4').textContent=bc?bc.i+1+'월':'–';$('f4s').textContent=bc?bc.cn||`컨디션 ${bc.c}`:'';
 
  const cl=S.clog,cf=f=>cl.filter(x=>x[f]?.trim()),cb=cf('b');
- $('cfd').textContent=cl.length?`Good ${cf('g').length} · BottleNeck ${cb.length} · Comment ${cf('n').length}`+(cb.length?` — 막힌 일 ${cb.length}건 중 ${cb.filter(x=>x.l>=2).length}건은 바쁠 때였어요`:''):'+ 추가를 누르면 ‘회고’ 탭에서 고른 월과 그 월의 일의 양이 채워져요.';
+ $('cfd').textContent=cl.length?`잘한 점 ${cf('g').length} · 막힌 점 ${cb.length} · 느낀 점 ${cf('n').length}`+(cb.length?` — 막힌 일 ${cb.length}건 중 ${cb.filter(x=>x.l>=2).length}건은 바쁠 때였어요`:''):'+ 추가를 누르면 ‘회고’ 탭에서 고른 월과 그 월의 일의 양이 채워져요.';
  const sl=S.slog,cnt=IMP.map((_,j)=>sl.filter(x=>(x.e||[]).includes(j)).length),mx=Math.max(...cnt);
  $('imp').innerHTML=IMP.map((x,j)=>`<div class="br"><span>${x}</span><div><i style="width:${mx?cnt[j]/mx*100:0}%"></i></div><b>${cnt[j]}번</b></div>`).join('');
  $('ifd').textContent=mx?`${IMP[cnt.indexOf(mx)]}이 가장 자주 흔들렸어요 (${mx}번)`:'영향 기록에서 흔들린 것을 고르면 여기 모여요.';
@@ -431,7 +433,7 @@ const start=()=>{
  for(const k of[KEY,OLD]){try{const l=JSON.parse(localStorage.getItem(k));if(l&&l.s){S=norm(l.s);break}}catch{}}
  $('bal').insertAdjacentHTML('beforeend',MON.map((_,i)=>`<button class="mc" data-act="mon" data-i="${i}"><span class="wa"><i></i></span><span class="la"><i></i></span><b>${i+1}</b></button>`).join(''));
  $('areas').innerHTML=AREA.map((a,i)=>`<div><b>${a}</b><span>${AREA_EX[i]}</span></div>`).join('');
- theme();render();st('이 브라우저에 저장됨');
+ theme();render();$('st').textContent='이 브라우저에 저장됨';
 };
 start();
 }
