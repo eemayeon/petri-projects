@@ -1,2 +1,10 @@
-# petri-projects
-Petri: 비개발자를 위한 AI 프로젝트 모음
+# Petri Projects
+
+인스타그램 [@petri.lab](https://www.instagram.com/petri.lab/)에서 소개한 AI 프로젝트를 누구나 따라 할 수 있게 모아 두는 곳입니다.
+코딩을 몰라도 괜찮아요. 프로젝트 폴더마다 따라 하기 안내가 있습니다.
+
+| 프로젝트 | 공개일 | 한 줄 소개 |
+| --- | --- | --- |
+| 올해 회고 & 내년 계획서 | 2026-12-28 | 준비 중 |
+
+만든 사람: Petri의 CEO와 AI 직원 11명
