@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{let t=localStorage.getItem('rb-theme');if(t=='chiikawa')t='pastel';document.documentElement.dataset.theme=t||'basic'}catch{}</script>
+<title>회고록 · Petri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Jua&display=swap" rel="stylesheet">
+<style>
+/* 기본 테마: 바탕 #2B2B2B · 글자 #E8E5DF. 면과 선은 글자색을 투명도로 얹고, 포인트 3색(c1 일 · c2 영향 · c3 생활)으로 구분
+   --on: 포인트 색으로 칠한 버튼 위 글자색 · --trk: 월 그래프 막대 홈 · --line3: 큰 묶음 구분선 · --ph: 입력칸 안내 글자 */
+:root{color-scheme:dark;--bg:#2B2B2B;--ink:#E8E5DF;--on:#2B2B2B;--c1:#A49A87;--c2:#968F83;--c3:#AD9E90;
+--s1:rgba(232,229,223,.06);--s2:rgba(232,229,223,.12);--trk:rgba(232,229,223,.04);
+--line:rgba(232,229,223,.14);--line2:rgba(232,229,223,.26);--line3:rgba(232,229,223,.42);--ph:rgba(232,229,223,.62)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:700;line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
+h1{font-size:clamp(34px,5vw,52px)}h1 span{display:block;font-size:.4em;font-weight:600;letter-spacing:0;margin-top:10px}
+h2{font-size:clamp(26px,3vw,34px)}h3{font-size:22px;margin:0 0 6px}h4{font-size:16px;margin:0}
+p{margin:0 0 10px}.mute{font-size:15px;max-width:62ch}
+.fd{font-weight:700;margin:6px 0 8px}.fd:empty{display:none}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:var(--s1);color:var(--ink);cursor:pointer;transition:background .15s}
+button:hover:not(:disabled){background:var(--s2)}
+button:disabled{opacity:.45;cursor:default}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--s1);color:var(--ink);width:100%}
+::placeholder{color:var(--ph);opacity:1}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--c1);flex:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+/* 왼쪽 사이드바(서비스 이름 · 탭 · 도구) + 오른쪽 본문. 좁은 화면에서는 사이드바가 위로 올라감 */
+#app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:28px;padding:32px 18px 24px;border-right:1px solid var(--line)}
+.brand{font-size:30px;margin:0 8px}.brand span{font-size:14px;font-weight:400;margin-top:8px;line-height:1.4}
+.tabs{display:flex;flex-direction:column;gap:6px}
+.tabs button{font-weight:600;text-align:left;border-radius:12px;border-color:transparent;background:none;display:flex;align-items:center;gap:10px}
+.tabs button[aria-selected=true]{background:var(--c1);border-color:var(--c1);color:var(--on)}
+.tools{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;padding-top:18px;border-top:1px solid var(--line)}
+.tools button{font-size:14px;padding:0 12px}
+#st{flex:1 1 100%;font-size:14px}
+@media(max-width:900px){#app{grid-template-columns:minmax(0,1fr);align-content:start}.side{position:static;height:auto;gap:16px;padding:20px max(5vw,16px);border-right:0;border-bottom:1px solid var(--line)}.tabs{flex-direction:row;flex-wrap:wrap}.tools{margin-top:0}}
+
+.lede{font-size:17px;max-width:60ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px 28px;margin-top:22px}
+.figs>div{border-top:2px solid var(--line2);padding-top:10px}
+.figs span{font-size:14px;font-weight:600;display:block}
+.figs b{display:block;font-size:clamp(28px,3.6vw,40px);line-height:1.2}
+.figs small{display:block;font-size:14px}
+.exn{font-size:14px;margin:14px 0 0}
+.bal{margin-top:14px;--bh:clamp(76px,12vw,130px);display:grid;grid-template-columns:auto repeat(12,minmax(0,1fr));gap:4px}
+.yl{display:grid;grid-template-rows:var(--bh) var(--bh) 28px;font-size:13px;font-weight:600}
+.yl span{writing-mode:vertical-rl;text-align:center;padding-left:4px}
+.mc{display:grid;grid-template-rows:var(--bh) var(--bh) 28px;padding:0;border:0;border-radius:8px;min-height:0;background:none}
+.mc:hover:not(:disabled){background:var(--s1)}
+.wa,.la{display:flex;height:var(--bh);padding:0 16%;background:var(--trk)}
+.wa{align-items:flex-end;border-bottom:2px solid var(--line2);border-radius:6px 6px 0 0}.la{align-items:flex-start;border-radius:0 0 6px 6px}
+.wa i,.la i{display:block;width:100%;transition:height .2s}
+.wa i{background:var(--c1);border-radius:4px 4px 0 0}.la i{background:var(--c3);border-radius:0 0 4px 4px}
+.mc b{align-self:center;justify-self:center;padding:0 6px;border-radius:999px;line-height:22px;font-size:13px;font-weight:400}
+.mc.dz,.mc.dz:hover{background:var(--s2)}.mc.dz b{background:var(--c2);color:var(--on);font-weight:700}
+.mc.on{outline:2px solid var(--c1);outline-offset:2px}
+/* 달 | 버튼 | 한 줄 기록, 일·컨디션 두 줄로 맞춤 */
+.ed{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:12px 20px;align-items:center;margin-top:18px}
+#edm{font-size:28px;min-width:2.6em;grid-row:span 2}
+@media(max-width:900px){.ed{grid-template-columns:minmax(0,1fr)}#edm{grid-row:auto}}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg span{font-size:14px;font-weight:600;margin-right:4px}
+/* 새해 계획: 영역 안내 · 분기별 목표 보드 */
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
+.areas div{border:1px solid var(--line2);border-radius:12px;padding:10px 12px}.areas b{display:block;font-size:16px}.areas span{font-size:13px;color:var(--ph)}
+.qb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
+@media(max-width:900px){.qb{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.qb{grid-template-columns:minmax(0,1fr)}}
+.qc{border:1px solid var(--line2);border-top:4px solid var(--c1);border-radius:14px;padding:12px 14px}.qc>b{font-size:18px}.qc>b small{font-size:13px;font-weight:400;color:var(--ph)}
+.qc ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.qc li{font-size:14px;line-height:1.4}.qc li small{display:block;font-size:12px;color:var(--ph)}
+.seg span small{display:block;font-size:12px;font-weight:400;color:var(--ph)}
+.seg button{padding:0 12px}
+.seg button[aria-pressed=true],.thm button[aria-pressed=true]{background:var(--c1);border-color:var(--c1);color:var(--on);font-weight:600}
+.seg.lc button[aria-pressed=true]{background:var(--c3);border-color:var(--c3)}
+
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}
+@media(max-width:900px){.duo{grid-template-columns:minmax(0,1fr)}}
+.car,.life,.brg{border:1px solid var(--line);border-radius:20px;padding:24px clamp(16px,2.4vw,28px) 8px}
+.car{border-top:4px solid var(--c1);--acc:var(--c1)}.life{border-top:4px solid var(--c3);--acc:var(--c3)}.brg{grid-column:1/-1;border-top:4px solid var(--c2);--acc:var(--c2)}
+.th{padding-bottom:14px}
+.th h2{margin-bottom:8px}.th p{margin:0;max-width:52ch}
+/* 단계별 구분: 큰 묶음(h3)은 굵은 선 + 넓은 여백 + 색 막대, 그 안의 작은 목록(h4)은 여백만, 기록끼리는 점선이나 카드 */
+.bk{padding:30px 0 26px;margin-top:6px;border-top:2px solid var(--line3)}
+.bk>h3{display:flex;align-items:center;gap:10px}
+.bk>h3::before{content:"";flex:none;width:5px;height:1.05em;border-radius:3px;background:var(--acc,var(--c2))}
+.bk>[id^="b-"]+[id^="b-"]{margin-top:22px}
+#review .bk{margin-top:36px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:4px 28px}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+.ad{font-size:14px;padding:0 14px}
+.ls ul{list-style:none;margin:4px 0 0;padding:0}
+.it{display:flex;gap:4px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.f{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.f select{width:auto;flex:none}
+.f input:not([type=checkbox]){flex:1 1 240px}
+/* 이름이 늘 보이는 칸(일 돌아보기): 고르기는 이름 옆에, 글 칸은 한 줄씩 이름 너비를 맞춤 */
+.fl{display:flex;gap:8px;align-items:center}
+.fl>span,.gh{font-size:14px;font-weight:600}
+.fl:has(input){flex:1 1 100%}.fl:has(input)>span{flex:none;width:10.5em}
+.gh{flex:1 1 100%;margin-top:10px}
+@media(max-width:600px){.fl:has(input){flex-wrap:wrap;gap:4px}.fl:has(input)>span{width:100%}.fl:has(input)>input{flex:1 1 100%}}
+/* 일 돌아보기 · 영향 기록: 기록 하나를 테두리 카드로 묶어 서로 확실히 나누고, 카드 안에는 가로줄 없이 간격으로만 나눔 */
+#b-clog .it,#b-slog .it,#b-goals .it{border:1px solid var(--line2);border-radius:14px;padding:12px 6px 14px 14px;margin-top:12px}
+.x{border:0;background:none;width:44px;padding:0;font-size:22px;flex:none}
+.em{font-size:15px;margin:6px 0 0}
+select.ld[data-v="2"]{border-color:var(--c2);background:rgba(150,143,131,.3)}
+select.ld[data-v="3"]{border-color:var(--c1);background:var(--c1);color:var(--on)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
+.chips button{font-size:14px;padding:0 12px}
+.chips button[aria-pressed=true]{background:var(--c2);border-color:var(--c2);color:var(--on);font-weight:600}
+
+.bg2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 40px}
+@media(max-width:900px){.bg2{grid-template-columns:minmax(0,1fr)}}
+.br{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;padding:6px 0}
+.br div{height:16px;border-radius:8px;background:var(--s2)}
+.br i{display:block;height:100%;border-radius:8px;background:var(--c2);transition:width .2s}
+.br b{text-align:right}
+footer{border-top:1px solid var(--line)}footer a,.steps a{color:inherit}
+.steps{margin:6px 0 14px;padding-left:1.3em}.steps li{margin:4px 0}
+.aib{display:flex;flex-wrap:wrap;gap:8px}.aist{font-weight:600;min-height:1.65em;margin-top:8px}
+/* 테마 고르기(사이드바 도구 맨 위) · 말풍선은 파스텔 테마에서만 보임 */
+.thm{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.thm span{font-size:14px;font-weight:600;margin-right:4px}
+.ck{display:none}
+/* 제목 줄: 왼쪽 제목·설명, 오른쪽 말풍선(파스텔 테마에서만). 기본 테마에서는 제목만 있어 모양이 그대로 */
+[data-theme=pastel] .ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px}
+
+/* ── 파스텔 테마 ──
+   바탕 #F2F0EF, 진한 글자 #4A3F3F. 캐릭터 색은 포인트(막대 · 고른 버튼 · 테두리)로만 쓰고 면 바탕으로 깔지 않음.
+   하늘 #88BDF2 #BDDDFC = 일 · 분홍 #FFB7C5 #F2C7C7 = 생활·컨디션·회고 · 노랑 #FAE8B4 #F5F5DC = 영향 */
+[data-theme=pastel]{color-scheme:light;--bg:#F2F0EF;--ink:#4A3F3F;--on:#4A3F3F;--c1:#88BDF2;--c2:#FAE8B4;--c3:#FFB7C5;
+--s1:#FFFFFF;--s2:#E8E4E2;--trk:#FFFFFF;--line:rgba(74,63,63,.14);--line2:rgba(74,63,63,.28);--line3:rgba(74,63,63,.34);--ph:#7A6E6E}
+[data-theme=pastel] .ck{display:inline-block}
+/* 연한 포인트 색이 밝은 바탕에 묻히지 않게 가는 진한 테두리를 둘러 선화처럼 */
+[data-theme=pastel] :is(.wa i,.la i,.br i,.mc.dz b){box-shadow:inset 0 0 0 1.5px rgba(74,63,63,.45)}
+[data-theme=pastel] .bk>h3::before{box-shadow:inset 0 0 0 1.5px rgba(74,63,63,.45)}
+[data-theme=pastel] :is(.seg,.chips,.thm) button[aria-pressed=true],[data-theme=pastel] .tabs button[aria-selected=true]{border-color:rgba(74,63,63,.55)}
+[data-theme=pastel] .mc.on{outline-color:var(--ink)}
+[data-theme=pastel] select.ld[data-v="2"]{border-color:var(--c1);background:#BDDDFC}
+/* 탭: 고르면 캐릭터 색, 올리면 그 캐릭터의 연한 색 */
+[data-theme=pastel] #t-review[aria-selected=true]{background:#FFB7C5}[data-theme=pastel] #t-review:hover:not([aria-selected=true]){background:#F2C7C7}
+[data-theme=pastel] #t-duo[aria-selected=true]{background:#88BDF2}[data-theme=pastel] #t-duo:hover:not([aria-selected=true]){background:#BDDDFC}
+[data-theme=pastel] #t-goal[aria-selected=true]{background:#EBD5B5}[data-theme=pastel] #t-goal:hover:not([aria-selected=true]){background:#F3E6D2}
+/* 탭 커버(회고·일·생활·영향): 제목이 적힌 영역 자체가 커버(들판 그림). 글은 그림 위에 바로, 말풍선 든 양 옷 캐릭터 하나가 오른쪽 아래 풀밭에 섬 */
+[data-theme=pastel] .cv{padding:clamp(18px,3vw,30px) clamp(16px,3vw,30px) 8px;margin-bottom:clamp(20px,3vw,32px);min-height:clamp(210px,20vw,260px);border-radius:24px;border:1.5px solid rgba(74,63,63,.25);background:linear-gradient(180deg,#CFE6FA 0%,#E7F2FC 58%,#D5EAC4 58.5%,#BCDCA4 100%)}
+[data-theme=pastel] .cv>:first-child{max-width:34em;align-self:flex-start}
+[data-theme=pastel] .cv h2{margin-top:0}.cv .host{margin-left:auto}[data-theme=pastel] .cv>:first-child>p{margin-bottom:0}
+@keyframes hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-9px) rotate(-3deg)}65%{transform:translateY(0) rotate(2deg)}}
+/* 커버마다 맡은 양 옷 캐릭터 + 말풍선(직접 쓴 한마디). 말풍선은 그 캐릭터 색 */
+[data-theme=pastel] .host{display:flex;flex-direction:column;align-items:center;gap:6px;--u:.38px}
+.host.sm{--u:.32px}.host.sm .bub{max-width:9.5em}
+.ph>:first-child{flex:1 1 12em}
+.host.c-tan{--bc:#EBD5B5}.host.c-pink{--bc:#FFB7C5}.host.c-blue{--bc:#88BDF2}.host.c-yellow{--bc:#FAE8B4}
+.bub{position:relative;display:block;max-width:14em;padding:8px 14px;border-radius:18px;background:var(--bc,#fff);border:1.5px solid rgba(74,63,63,.55);font-size:15px;line-height:1.4;text-align:center;color:var(--ink)}
+.bub::after{display:none;content:"";position:absolute;left:50%;bottom:-7px;width:11px;height:11px;background:var(--bc,#fff);border:1.5px solid rgba(74,63,63,.55);border-width:0 1.5px 1.5px 0;transform:translateX(-50%) rotate(45deg)}
+/* 둥근 제목 글꼴, 장난감 같은 버튼(아래 그림자 · 누르면 쏙), 둥근 막대 */
+[data-theme=pastel] :is(h1,h2,h3,h4,.tabs button,#edm,.figs b,.bub,.thm span){font-family:"Jua","IBM Plex Sans KR",system-ui,sans-serif;font-weight:400;letter-spacing:0}
+[data-theme=pastel] :is(.seg button,.chips button,.tools button,.ad,.tabs button[aria-selected=true]){box-shadow:0 2px 0 rgba(74,63,63,.18)}
+[data-theme=pastel] :is(.seg button,.chips button,.tools button,.ad,.tabs button):active{transform:translateY(1px);box-shadow:none}
+[data-theme=pastel] .wa i{border-radius:12px 12px 3px 3px}[data-theme=pastel] .la i{border-radius:3px 3px 12px 12px}
+[data-theme=pastel] :is(.car,.life,.brg){border-radius:26px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<nav class="side" aria-label="회고록">
+ <h1 class="brand">회고록<span>한 해 재정비와 새해 맞이하기</span></h1>
+ <div class="tabs" role="tablist" aria-label="페이지" aria-orientation="vertical"><button role="tab" id="t-review" aria-controls="review" aria-selected="true" data-act="tab">회고</button><button role="tab" id="t-duo" aria-controls="duo" aria-selected="false" tabindex="-1" data-act="tab">일 vs 생활</button><button role="tab" id="t-goal" aria-controls="goal" aria-selected="false" tabindex="-1" data-act="tab">새해 계획</button></div>
+ <div class="tools"><div class="thm" role="group" aria-label="테마"><span>테마</span><button data-act="theme" data-v="basic">기본</button><button data-act="theme" data-v="pastel">파스텔</button></div><span id="st" role="status">불러오는 중…</span><button id="undo" data-act="undo" disabled>되돌리기</button><button data-act="copy">요약 복사</button><button data-act="sample">예시 보기</button><button data-act="clear">모두 지우기</button></div>
+</nav>
+
+<div>
+<main>
+<section id="review" class="band" role="tabpanel" aria-labelledby="t-review"><div class="wrap">
+ <div class="ph cv"><div><h2>회고</h2><p class="lede">2026년을 월별로 일과 생활을 돌아본 뒤, 2027년을 준비해요.</p></div><div class="ck host c-pink"><span class="bub">월별로 천천히 떠올려 봐요. 올해도 수고했어요!</span></div></div>
+ <div class="figs">
+  <div><span>일이 많았던 월</span><b id="f1">–</b><small id="f1s"></small></div>
+  <div><span>평균 컨디션</span><b id="f2">–</b><small id="f2s"></small></div>
+  <div><span>바쁘고 힘들었던 월</span><b id="f3">–</b><small>바쁨 이상 · 컨디션 2 이하</small></div>
+  <div><span>컨디션이 가장 좋았던 월</span><b id="f4">–</b><small id="f4s"></small></div>
+ </div>
+ <p id="exn" class="exn" hidden>지금은 예시예요. 고쳐 쓰거나 ‘모두 지우기’로 비워요.</p>
+ <div class="bk"><h3>월별로 돌아보기</h3><p class="mute">월을 누르고 일의 양과 컨디션을 골라요. 숫자에 색이 있는 월은 바쁘고 힘들었던 월이에요.</p>
+ <div class="bal" id="bal"><div class="yl"><span>일의 양</span><span>컨디션</span></div></div>
+ <div class="ed">
+  <b id="edm">12월</b>
+  <div class="seg" role="group" aria-label="일의 양"><span>일의 양</span><button data-act="setl" data-v="0">여유</button><button data-act="setl" data-v="1">보통</button><button data-act="setl" data-v="2">바쁨</button><button data-act="setl" data-v="3">너무 많음</button></div>
+  <input id="mnw" placeholder="무슨 일이 있었나요? (예: 새 프로젝트 시작)" aria-label="고른 월의 일 한 줄 기록">
+  <div class="seg lc" role="group" aria-label="컨디션, 1 나쁨부터 5 좋음"><span>컨디션<small>(1: 나쁨 - 5: 좋음)</small></span><button data-act="setc" data-v="1">1</button><button data-act="setc" data-v="2">2</button><button data-act="setc" data-v="3">3</button><button data-act="setc" data-v="4">4</button><button data-act="setc" data-v="5">5</button></div>
+  <input id="mnc" placeholder="몸과 마음은 어땠나요? (예: 야근으로 지침)" aria-label="고른 월의 컨디션 한 줄 기록">
+ </div>
+ </div>
+</div></section>
+
+<section id="duo" class="band" role="tabpanel" aria-labelledby="t-duo" hidden><div class="wrap duo">
+ <section id="career" class="car">
+  <div class="th ph cv"><div><h2>일</h2><p>일을 돌아보고, 내년 계획을 세워봐요.</p></div><div class="ck host sm c-blue"><span class="bub">잘한 것도 막힌 것도 다 적어 보자!</span></div></div>
+  <div class="bk"><h3>2026년 일 돌아보기</h3><p class="mute">기억나는 업무부터 하나씩 적어요. 잘한 점, 막힌 점, 느낀 점은 떠오르는 것만 채워도 돼요.</p><p class="fd" id="cfd"></p><div id="b-clog" data-bare></div></div>
+  <div class="bk"><h3>일에서 알게 된 것</h3><p class="mute">위 기록에서 되풀이되는 걸 찾아봐요. 언제 힘이 났고, 언제 지쳤나요?</p><div class="pair"><div id="b-cgain"></div><div id="b-cdrain"></div></div></div>
+  <div class="bk"><h3>2027년 일 계획</h3><p class="mute">알게 된 것을 바탕으로 키울 능력, 해낼 것, 나를 지킬 약속을 정해요.</p><div id="b-axes"></div><div id="b-cms"></div><div id="b-crules"></div></div>
+ </section>
+ <section id="life" class="life">
+  <div class="th ph cv"><div><h2>생활</h2><p>올해 좋았던 것과 힘들었던 것을 살펴보고, 내년에는 좋은 습관을 만들어봐요!</p></div><div class="ck host sm c-pink"><span class="bub">좋았던 순간부터 꺼내 봐요!</span></div></div>
+  <div class="bk"><h3>2026년 생활 돌아보기</h3><p class="mute">좋았던 것, 기억나는 것, 힘들었던 것을 떠오르는 대로 적어요.</p><div id="b-lgood"></div><div id="b-lmem"></div><div id="b-lhard"></div></div>
+  <div class="bk"><h3>생활에서 알게 된 것</h3><p class="mute">바쁠 때 끝까지 지킨 것과 가장 먼저 놓친 것은 무엇이었나요?</p><div class="pair"><div id="b-lkeep"></div><div id="b-lfirst"></div></div></div>
+  <div class="bk"><h3>2027년 생활 계획</h3><p class="mute">거창한 목표보다, 꾸준히 할 수 있는 작은 습관부터 정해요.</p><div id="b-rhythm"></div><div id="b-qgoals"></div></div>
+ </section>
+ <section id="bridge" class="brg">
+  <div class="th ph cv"><div><h2>일이 생활에 준 영향</h2><p>바쁠 때, 무엇을 가장 먼저 지키지 못했나요?</p></div><div class="ck host c-yellow"><span class="bub">흔들린 걸 알아 두면 내년엔 폴짝 피할 수 있어!</span></div></div>
+  <div class="bg2">
+  <div class="bk"><h3>영향 기록</h3><p class="mute">일이 바쁠 때 어땠나요? 그때의 체력, 감정을 기록해봐요.</p><div id="b-slog" data-bare></div></div>
+  <div class="bk"><h3>가장 자주 흔들린 것</h3><p class="fd" id="ifd"></p><div id="imp"></div></div>
+  </div>
+  <div class="bk"><h3>위험 신호와 지켜야 할 것</h3><p class="mute">이런 신호가 보이면 멈추고, 이 선만은 지켜요.</p><div class="pair"><div id="b-signals"></div><div id="b-bounds"></div></div></div>
+ </section>
+</div></section>
+<section id="goal" class="band" role="tabpanel" aria-labelledby="t-goal" hidden><div class="wrap">
+ <div class="ph cv"><div><h2>2027년 새해 계획</h2><p class="lede">어떤 영역에서 무엇을 더 하고, 지키고, 고칠지 정한 뒤 분기에 나눠 담아요.</p></div><div class="ck host c-tan"><span class="bub">2027년은 양의 해! 작은 목표부터 하나씩 해 보자.</span></div></div>
+ <div class="bk"><h3>영역 살펴보기</h3><p class="mute">일곱 영역을 훑어보며 내년에 마음이 가는 곳을 찾아요.</p><div class="areas" id="areas"></div></div>
+ <div class="bk"><h3>목표 적기</h3><p class="mute">영역과 방향(더 하기 · 유지하기 · 고치기)을 고르고 목표를 적어요. 숫자로 확인할 수 있으면 정량, 아니면 정성 목표예요.</p><p class="fd" id="gfd"></p><div id="b-goals" data-bare></div></div>
+ <div class="bk"><h3>분기별 목표</h3><p class="mute">목표마다 할 분기를 고르면 여기 모여요. 한 분기에 몰리지 않게 나눠 봐요.</p><div class="qb" id="qb"></div></div>
+ <div class="bk"><h3>AI에게 내 회고 보여주기</h3><p class="mute">다 적었다면 내 기록을 AI에게 보여주고, 새해 계획에 대한 의견을 들어 봐요. 무료로 할 수 있어요.</p><ol class="steps"><li>아래 <b>‘AI에게 보여줄 글 복사’</b>를 눌러요. AI에게 하는 부탁 글과 내 기록 요약이 함께 복사돼요.</li><li><a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a>를 열고 로그인해요. 처음이면 이메일로 무료 가입할 수 있어요.</li><li>입력칸에 붙여넣고 보내요. 휴대폰은 입력칸을 꾹 눌러 ‘붙여넣기’, Windows는 Ctrl+V, Mac은 ⌘+V.</li></ol><p class="aib"><button data-act="ai">AI에게 보여줄 글 복사</button><button data-act="copy">요약 복사</button></p><p id="aist" class="aist" role="status" aria-live="polite"></p><p class="mute">붙여넣은 글은 AI 서비스로 보내져요. 남에게 보이고 싶지 않은 내용은 지우고 보내세요.</p></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap mute"><p><b>기록은 이 기기의 브라우저에만 저장돼요.</b> 브라우저 기록을 지우면 사라지니, 다 쓰면 ‘요약 복사’로 메모장에 보관해 두세요.</p><p>만든 곳: <a href="https://www.instagram.com/petri.lab/" target="_blank" rel="noopener">Petri @petri.lab</a> · 방구석 AI 실험실</p></div></footer>
+</div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);   // 적은 글을 HTML에 넣을 때
+const MON=Array.from({length:12},(_,i)=>i+1+'월'),LOAD=['여유','보통','바쁨','너무 많음'],Q=['1분기','2분기','3분기','4분기'],IMP=['잠','운동','쉼','평일 저녁 시간','기분'];
+// 새해 계획: 영역(예시) · 방향 · 목표 유형
+const AREA=['일','사고','관계','자기관리','생활','경험','경제'],
+ AREA_EX=['직업, 직무','문제 해결 능력, 위기 대처 능력','의사소통, 거절하는 능력, 갈등 해결 능력','감정 조절, 체력 관리, 회복하는 능력','시간 관리, 정리 능력, 집안일','외국어, 새로운 기술, 새로운 취향·취미와 안목','돈 관리 능력, 버는 능력, 경제적 판단력'],
+ DIR=['더 하고 싶은 것','유지하고 싶은 것','고치고 싶은 것'],KIND=['정량적 목표','정성적 목표'];
+const SL={m:'월',l:'일의 양',q:'분기',k:'종류',c:'분야',f:'얼마나 자주'};
+// 목록 정의: [제목, [필드키, 타입(s 고르기 · t 글 · c 체크 · x 여러 개 고르기), 보기 또는 안내문, 칸 이름(있으면 늘 보임), 그 앞에 붙일 묶음 제목]]
+const LS={
+ clog:['2026년 일 돌아보기',[['m','s',MON,'월'],['l','s',LOAD,'일의 양'],['t','t','예: 시스템 이관 마감','업무 내용'],
+  ['g','t','예: 중간 발표에서 방향을 인정받음','잘한 점','돌아보기'],['b','t','예: 할 일 순서가 자주 바뀜','막힌 점'],['n','t','예: 범위를 먼저 정했어야 함','느낀 점']]],
+ cgain:['힘이 나는 때',[['t','t','예: 맡은 범위와 목표가 분명할 때']]],
+ cdrain:['지치는 때',[['t','t','예: 할 일 순서가 자주 바뀔 때']]],
+ axes:['키우고 싶은 능력',[['t','t','예: 데이터로 판단하는 능력']]],
+ cms:['배우거나 만들고 싶은 것',[['q','s',Q],['k','s',['배우기','만들기']],['t','t','무엇을 끝내면 되나요?'],['d','c']]],
+ crules:['태도·습관 형성하기',[['t','t','예: 오전 2시간은 회의 없이 집중하기']]],
+ lgood:['좋은 습관',[['t','t','예: 주 3번 아침 운동']]],
+ lmem:['기억에 남는 일',[['t','t','예: 가족과 여름휴가']]],
+ lhard:['몸과 마음이 힘들었던 때',[['t','t','예: 잠이 모자란 날이 3주 이어짐']]],
+ lkeep:['바빠도 나를 지켜 준 것',[['t','t','예: 주말 아침 산책']]],
+ lfirst:['가장 먼저 무너진 습관',[['t','t','예: 밤 12시 전에 자기']]],
+ rhythm:['꾸준히 할 일',[['c','s',['쉬기','취미·나들이','운동·건강','사람','돈']],['f','s',['매일','매주','매월']],['t','t','예: 저녁 산책 20분']]],
+ qgoals:['분기별 작은 목표',[['q','s',Q],['t','t','예: 혼자 하루 여행 가기'],['d','c']]],
+ slog:['영향 기록',[['m','s',MON,'월'],['l','s',LOAD,'일의 양'],['t','t','예: 마감과 감사 준비가 겹침','무슨 일'],['e','x',IMP,'','흔들린 것'],['n','t','예: 잠이 5시간으로 줄어듦','생활 변화']]],
+ signals:['일이 너무 많다는 신호',[['t','t','예: 3일 연속 야근']]],
+ bounds:['지켜야 할 것',[['t','t','예: 퇴근 후 30분은 산책으로 머리 식히기']]],
+ goals:['2027년 목표',[['a','s',AREA,'영역'],['w','s',DIR,'방향'],['y','s',KIND,'목표 유형'],['t','t','예: 책 12권 읽기 · 화내기 전에 한 번 쉬기','목표'],['q','x',Q,'','분기']]]
+};
+const LOGS=['clog','slog'];
+const GROUPS=[['일',['clog','cgain','cdrain','axes','cms','crules']],['생활',['lgood','lmem','lhard','lkeep','lfirst','rhythm','qgoals']],['일이 생활에 준 영향',['slog','signals','bounds']],['새해 계획',['goals']]];
+const blank=()=>{const s={v:3,ex:false,months:MON.map(()=>({l:null,c:null,n:'',cn:''}))};for(const k in LS)s[k]=[];return s};
+// 첫 버전(연말 회고) 기록을 새 구조로 옮김. 원래 기록은 그대로 둔다.
+const fromV1=o=>{const s=blank(),tx=t=>({t}),lg=k=>t=>({m:null,l:null,k,t});
+ (o.months||[]).slice(0,12).forEach((m,i)=>Object.assign(s.months[i],{c:m.s==null?null:Math.ceil(m.s/2),n:m.n||''}));
+ s.clog=[...(o.wins||[]).map(lg(0)),...(o.problem||[]).map(lg(1))];
+ s.lkeep=(o.keep||[]).map(tx);s.bounds=(o.stop||[]).map(tx);s.qgoals=(o.try||[]).map(t=>({q:null,t,d:false}));
+ (o.goals||[]).forEach(g=>(g.q||[]).forEach((q,j)=>q.t&&(/커리어|성장/.test(g.a)?s.cms:s.qgoals).push({q:j,k:null,t:(g.t?g.t+': ':'')+q.t,d:!!q.d})));
+ s.ex=!!o.ex;return s};
+const norm=d=>{const s=!d||typeof d!='object'?blank():d.v>=2?{...blank(),...d}:fromV1(d);
+ // v2 → v3: '흔들린 것'의 '운동·쉼'(1번)이 '운동'(1)·'쉼'(2)으로 나뉨 → 예전 1번은 둘 다로, 그 뒤 번호는 하나씩 밀림
+ if(s.v==2){for(const it of s.slog)it.e=(it.e||[]).flatMap(j=>j==1?[1,2]:j>1?[j+1]:[j]);s.v=3}
+ // 예전 일 기록(구분 하나 + 글)은 글을 그 구분 칸(잘한 점·막힌 점·느낀 점)으로 옮김
+ for(const it of s.clog)if(it.k!=null){const f='gbn'[it.k];if(!it[f]){it[f]=it.t;it.t=''}delete it.k}
+ // 예전 생활 기록(월·일의 양·종류 + 글)은 종류별 목록으로 글만 옮김 (종류가 없던 글은 기억에 남는 일로)
+ for(const it of s.llog||[])if(it.t)s[['lgood','lmem','lhard'][it.k]??'lmem'].push({t:it.t});delete s.llog;
+ return s};
+const sample=()=>{
+ const s=blank(),L=[1,2,3,1,2,0,3,0,1,2,3,1],C=[4,3,2,3,3,5,2,4,4,3,2,3],N=['한 해 계획 세움','새 프로젝트 시작','마감과 감사 준비','밀린 일 정리','프로젝트 중간 발표','여름휴가로 일 쉼','시스템 바꾸는 일 마감','휴가 뒤 일 다시 잡기','새 역할에 적응','하반기 결과 정리','연말 마감','돌아보기와 계획'],
+  CN=['새해라 의욕이 있음','감기로 일주일 고생','잠이 5시간으로 줄어듦','운동 다시 시작해 개운함','발표 준비로 긴장','휴가로 푹 쉼','야근으로 지침','몸이 가벼워짐','새 역할이 재밌음','무난함','마감 스트레스로 예민','조금씩 회복 중'];
+ s.months=L.map((l,i)=>({l,c:C[i],n:N[i],cn:CN[i]}));
+ const tx=t=>({t});
+ Object.assign(s,{ex:true,
+  clog:[[2,3,'감사 준비','','감사 준비와 마감이 겹쳐 할 일 순서가 계속 바뀜','마감 2주 전에 일정을 다시 봤어야 함'],
+   [4,2,'프로젝트 중간 발표','발표에서 방향을 인정받음','','숫자로 결과를 보여 주니 설득이 쉬웠음'],
+   [6,3,'시스템 바꾸는 일','마감은 지켜 냄','일정이 밀려 야근이 쌓임','처음에 범위를 좁혔어야 함'],
+   [8,1,'작은 팀 맡기','일 나누기를 시작함','','맡기는 게 생각보다 어려움'],
+   [9,2,'하반기 결과 정리','하반기 목표 달성','','']].map(([m,l,t,g,b,n])=>({m,l,t,g,b,n})),
+  cgain:['맡은 범위와 목표가 분명할 때','결과가 숫자로 바로 보일 때'].map(tx),
+  cdrain:['할 일 순서가 자주 바뀔 때','목적 없이 길어지는 회의'].map(tx),
+  axes:['데이터로 판단하는 능력','작은 팀 이끌기'].map(tx),
+  cms:[[0,0,'통계 온라인 강의 끝내기'],[1,1,'반복 업무 자동화 1건 만들어 공유'],[2,0,'팀장 교육 듣기'],[3,1,'한 해 돌아보기 글을 팀에 발표']].map(([q,k,t])=>({q,k,t,d:false})),
+  crules:['오전 2시간은 회의 없이 집중하기','마감 2주 전에 일정 다시 보기'].map(tx),
+  lgood:['주 3번 아침 운동 다시 시작','자기 전 10분 스트레칭'].map(tx),
+  lmem:['가족과 여름휴가','처음 나가 본 10km 달리기 대회'].map(tx),
+  lhard:['잠이 모자란 날이 3주 이어짐','주말에도 일 생각이 끊기지 않음'].map(tx),
+  lkeep:['주말 아침 산책','가족과 함께하는 저녁'].map(tx),
+  lfirst:['밤 12시 전에 자기','운동 습관'].map(tx),
+  rhythm:[[2,1,'아침 운동 주 3번'],[0,0,'밤 12시 전에 자기'],[1,2,'매월 한 번 전시나 공연 보기'],[3,1,'주말 하루는 가족과'],[4,2,'매월 초에 쓴 돈 확인하기']].map(([c,f,t])=>({c,f,t})),
+  qgoals:[[0,'5km 달리기 완주'],[1,'혼자 하루 여행 가기'],[2,'여름휴가 미리 예약'],[3,'고마운 사람들에게 연말 편지']].map(([q,t])=>({q,t,d:false})),
+  slog:[[2,3,'마감과 감사 준비',[0,4],'잠이 5시간으로 줄고 짜증이 늘었다'],[6,3,'시스템 바꾸는 일 마감',[0,1,3],'3주 동안 운동을 못 하고 평일 저녁이 사라짐'],[10,3,'연말 마감',[0,3],'퇴근 뒤에도 회사 메신저를 봄']].map(([m,l,t,e,n])=>({m,l,t,e,n})),
+  signals:['3일 연속 야근','운동을 2주 연속 건너뜀','주말에도 회사 메신저를 자꾸 봄'].map(tx),
+  bounds:['퇴근 후 30분은 산책이나 샤워로 머리 식히기','토요일 오전에는 회사 연락 보지 않기'].map(tx),
+  goals:[[0,0,0,'데이터 분석 자격증 따기',[1]],[1,2,1,'문제가 생기면 원인부터 적어 보기',[0,1,2,3]],[2,2,1,'무리한 부탁은 하루 생각하고 답하기',[0]],[3,1,0,'주 3번 아침 운동',[0,1,2,3]],
+   [4,0,0,'매월 첫 주말에 집 정리하기',[0,2]],[5,0,0,'영어 회화 수업 24번 듣기',[1,2]],[6,0,0,'비상금 6개월 치 모으기',[3]]].map(([a,w,y,t,q])=>({a,w,y,t,q}))});
+ return s};
+
+const KEY='review-build-2026',OLD='annual-review-2026';
+// 고른 달은 테마처럼 이 브라우저에 기억 (처음엔 이번 달)
+const SEL='rb-sel',sel0=(()=>{try{const v=localStorage.getItem(SEL);if(/^([0-9]|1[01])$/.test(v))return+v}catch{}return new Date().getMonth()})();
+let S=blank(),sel=sel0,hist=[];
+const st=t=>{$('st').textContent=t;const a=$('aist');if(a)a.textContent=t};
+const get=p=>p.split('.').reduce((o,k)=>o?.[k],S);
+const set=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],S)[l]=v};
+function snap(){const j=JSON.stringify(S);if(hist.at(-1)!==j){hist.push(j);if(hist.length>80)hist.shift()}$('undo').disabled=false}
+
+// 저장: 이 브라우저에 바로
+function save(){try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),s:S}));$('st').textContent='이 브라우저에 저장됨'}catch{st('저장이 안 돼요 · 브라우저 설정을 확인해 주세요')}}
+
+const row=(k,it,i)=>`<li class="it"><div class="f">${LS[k][1].map(([f,ty,o,lb,hd])=>{const p=`${k}.${i}.${f}`,n=lb||SL[f];
+ const c=ty=='s'?`<select data-p="${p}"${f=='l'?' class="ld"':''} aria-label="${n}"><option value="">${lb?'고르기':n}</option>${o.map((x,j)=>`<option value="${j}">${x}</option>`).join('')}</select>`
+ :ty=='t'?`<input data-p="${p}" placeholder="${o}" aria-label="${lb||o}">`
+ :ty=='c'?`<input type="checkbox" data-p="${p}" aria-label="다 했어요">`
+ :`<span class="chips" role="group" aria-label="${hd||n}">${o.map((x,j)=>`<button data-act="chip" data-k="${k}" data-i="${i}" data-f="${f}" data-v="${j}" aria-pressed="${(it[f]||[]).includes(j)}">${x}</button>`).join('')}</span>`;
+ return(hd?`<b class="gh">${hd}</b>`:'')+(lb?`<label class="fl"><span>${lb}</span>${c}</label>`:c)}).join('')}</div><button class="x" data-act="del" data-k="${k}" data-i="${i}" aria-label="지우기">×</button></li>`;
+const blk=(k,head)=>{const[h,fs]=LS[k],hint=fs.find(f=>f[1]=='t')[2];
+ return`<div class="ls"><div class="lh">${head?`<h4>${h}</h4>`:'<span></span>'}<button class="ad" data-act="add" data-k="${k}">+ 추가</button></div><ul>${S[k].map((it,i)=>row(k,it,i)).join('')}</ul>${S[k].length?'':`<p class="em">${hint}</p>`}</div>`};
+const def=k=>{const o={};for(const[f,ty]of LS[k][1])o[f]=ty=='t'?'':ty=='c'?false:ty=='x'?[]:null;
+ if('m' in o){o.m=sel;o.l=S.months[sel].l}
+ return o};
+
+function render(){
+ for(const el of document.querySelectorAll('[id^="b-"]'))el.innerHTML=blk(el.id.slice(2),!el.hasAttribute('data-bare'));
+ for(const el of document.querySelectorAll('[data-p]')){const v=get(el.dataset.p);if(el.type=='checkbox')el.checked=!!v;else el.value=v??'';if(el.tagName=='SELECT')el.dataset.v=el.value}
+ selM(sel);
+}
+function selM(i){
+ sel=i;try{localStorage.setItem(SEL,i)}catch{}const m=S.months[i];$('edm').textContent=i+1+'월';
+ for(const[id,f]of[['mnw','n'],['mnc','cn']]){const el=$(id);el.dataset.p=`months.${i}.${f}`;el.value=m[f]??''}
+ for(const b of document.querySelectorAll('[data-act=setl],[data-act=setc]'))b.setAttribute('aria-pressed',+b.dataset.v===(b.dataset.act=='setl'?m.l:m.c));
+ paint();
+}
+function paint(){
+ const ms=S.months,dz=i=>ms[i].l>=2&&ms[i].c!=null&&ms[i].c<=2,D=MON.map((_,i)=>i).filter(dz);
+ document.querySelectorAll('.mc').forEach((b,i)=>{const m=ms[i];
+  b.querySelector('.wa i').style.height=m.l==null?'0':(m.l+1)*25+'%';
+  b.querySelector('.la i').style.height=m.c==null?'0':m.c*20+'%';
+  b.classList.toggle('on',i==sel);b.classList.toggle('dz',dz(i));
+  b.setAttribute('aria-pressed',i==sel);
+  b.setAttribute('aria-label',`${i+1}월 · 일의 양 ${m.l==null?'안 적음':LOAD[m.l]} · 컨디션 ${m.c??'안 적음'}`)});
+ const lr=ms.filter(m=>m.l!=null).length,cs=ms.filter(m=>m.c!=null);
+ $('f1').textContent=lr?ms.filter(m=>m.l>=2).length+'개월':'–';
+ $('f1s').textContent=lr?`적은 ${lr}개월 중 바쁨 이상`:'아래에서 월을 눌러 적어요';
+ $('f2').textContent=cs.length?(cs.reduce((a,m)=>a+m.c,0)/cs.length).toFixed(1):'–';
+ $('f2s').textContent=cs.length?`5점 만점 · ${cs.length}개월 평균`:'1 나쁨 – 5 좋음';
+ $('f3').textContent=D.length?D.map(i=>i+1).join('·')+'월':cs.length?'없음':'–';
+ const bc=ms.map((m,i)=>({...m,i})).filter(m=>m.c!=null).sort((a,b)=>b.c-a.c||(a.l??0)-(b.l??0))[0];
+ $('f4').textContent=bc?bc.i+1+'월':'–';$('f4s').textContent=bc?bc.cn||`컨디션 ${bc.c}`:'';
+
+ const cl=S.clog,cf=f=>cl.filter(x=>x[f]?.trim()),cb=cf('b');
+ $('cfd').textContent=cl.length?`잘한 점 ${cf('g').length} · 막힌 점 ${cb.length} · 느낀 점 ${cf('n').length}`+(cb.length?` — 막힌 일 ${cb.length}건 중 ${cb.filter(x=>x.l>=2).length}건은 바쁠 때였어요`:''):'+ 추가를 누르면 ‘회고’ 탭에서 고른 월과 그 월의 일의 양이 채워져요.';
+ const sl=S.slog,cnt=IMP.map((_,j)=>sl.filter(x=>(x.e||[]).includes(j)).length),mx=Math.max(...cnt);
+ $('imp').innerHTML=IMP.map((x,j)=>`<div class="br"><span>${x}</span><div><i style="width:${mx?cnt[j]/mx*100:0}%"></i></div><b>${cnt[j]}번</b></div>`).join('');
+ $('ifd').textContent=mx?`${IMP[cnt.indexOf(mx)]}이 가장 자주 흔들렸어요 (${mx}번)`:'영향 기록에서 흔들린 것을 고르면 여기 모여요.';
+
+ const g=S.goals,gc=y=>g.filter(x=>x.y===y).length,none=AREA.filter((_,j)=>!g.some(x=>x.a===j)),nq=g.filter(x=>!(x.q||[]).length).length;
+ $('gfd').textContent=g.length?[`목표 ${g.length}개 · 정량 ${gc(0)} · 정성 ${gc(1)}`,none.length&&none.length<AREA.length?`아직 목표가 없는 영역: ${none.join(', ')}`:'',nq?`분기를 안 고른 목표 ${nq}개`:''].filter(Boolean).join(' — '):'';
+ const SHORT=['더 하기','유지하기','고치기'];
+ $('qb').innerHTML=Q.map((q,j)=>{const ls=g.filter(x=>(x.q||[]).includes(j));
+  return`<div class="qc"><b>${q} <small>${ls.length}개</small></b><ul>${ls.map(x=>`<li>${esc(x.t)||'(목표를 적어요)'}<small>${[AREA[x.a],SHORT[x.w],KIND[x.y]?.slice(0,2)].filter(Boolean).join(' · ')}</small></li>`).join('')||'<li class="em">아직 없어요</li>'}</ul></div>`}).join('');
+ $('exn').hidden=!S.ex;
+ $('undo').disabled=!hist.length;
+}
+function summary(){
+ const L=['# 회고록 2026 → 2027','\n## 2026년 한눈에 보기'];
+ S.months.forEach((m,i)=>(m.l!=null||m.c!=null||m.n||m.cn)&&L.push(`- ${i+1}월 · 일의 양 ${m.l==null?'–':LOAD[m.l]} · 컨디션 ${m.c??'–'}/5${m.n?' · 일: '+m.n:''}${m.cn?' · 컨디션: '+m.cn:''}`));
+ const fmt=(k,it)=>LS[k][1].map(([f,ty,o,lb])=>ty=='s'?(it[f]==null?'':o[it[f]]):ty=='c'?(it[f]?'[x]':'[ ]'):ty=='x'?(it[f]||[]).map(j=>o[j]).join('/'):it[f]?(lb?lb+': ':'')+it[f]:'').filter(Boolean).join(' · ');
+ for(const[h,ks]of GROUPS){L.push(`\n# ${h}`);ks.forEach(k=>S[k].length&&L.push(`\n## ${LS[k][0]}`,...S[k].map(it=>'- '+fmt(k,it))))}
+ return L.join('\n');
+}
+
+const AIP=`아래는 내가 쓴 2026년 회고와 2027년 계획이야. 따뜻하지만 솔직한 코치처럼 읽고, 어려운 말 없이 짧게 답해 줘.\n1. 올해 내 기록에서 보이는 패턴 3가지 (잘한 것과 되풀이된 어려움을 모두 포함)\n2. 2027년 목표 중 가장 먼저 시작하면 좋을 것 1개와 그 이유\n3. 너무 많거나 현실적이지 않은 목표가 있다면 어떻게 줄이면 좋을지\n4. 1분기에 바로 해 볼 수 있는 작은 행동 3가지\n\n---\n\n`;
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-act]');if(!b)return;
+ const a=b.dataset.act,k=b.dataset.k,i=+b.dataset.i,v=+b.dataset.v;
+ if(a=='tab')return tab(b);
+ if(a=='theme')return theme(b.dataset.v);
+ if(a=='mon')return selM(i);
+ if(a=='ai'){const t=summary();if(!/\n- /.test(t)){st('먼저 회고나 계획을 조금 적어 주세요');return}try{await navigator.clipboard.writeText(AIP+t);st('복사했어요 · claude.ai에 붙여넣어 보내세요')}catch{st('복사가 안 돼요')}return}
+ if(a=='copy'){try{await navigator.clipboard.writeText(summary());st('요약을 복사했어요')}catch{st('복사가 안 돼요')}return}
+ if(a=='undo'){const c=JSON.stringify(S);while(hist.at(-1)===c)hist.pop();if(hist.length){S=JSON.parse(hist.pop());render();save()}return}
+ if(a=='clear'&&!b.dataset.arm){b.dataset.arm=1;b.textContent='한 번 더 누르면 지워요';setTimeout(()=>{delete b.dataset.arm;b.textContent='모두 지우기'},4000);return}
+ snap();
+ if(a=='setl'||a=='setc'){const m=S.months[sel],f=a=='setl'?'l':'c',old=m[f];m[f]=old===v?null:v;
+  // 이 달 기록 중 달의 일의 양을 따라가던 것(비었거나 예전 값과 같은 것)도 함께 바꿈
+  if(f=='l')for(const k of LOGS)for(const it of S[k])if(it.m===sel&&(it.l==null||it.l===old))it.l=m.l;
+  render();return save()}
+ if(a=='chip'){const it=S[k][i],f=b.dataset.f,ar=it[f]||(it[f]=[]),j=ar.indexOf(v);if(j<0)ar.push(v);else ar.splice(j,1);b.setAttribute('aria-pressed',j<0);paint();return save()}
+ if(a=='clear'){S=blank();delete b.dataset.arm;b.textContent='모두 지우기'}
+ if(a=='sample')S=sample();
+ if(a=='add')S[k].push(def(k));
+ if(a=='del')S[k].splice(i,1);
+ render();save();
+ if(a=='add')document.querySelector(`[data-p="${k}.${S[k].length-1}.t"]`)?.focus();
+});
+document.addEventListener('input',e=>{
+ const el=e.target;
+ const p=el.dataset?.p;if(!p)return;
+ let v=el.type=='checkbox'?el.checked:el.value;
+ if(el.tagName=='SELECT'){el.dataset.v=el.value;v=v===''?null:+v}
+ // 기록의 달을 바꾸면, 그 달 일의 양을 따라가던 값도 새 달 값으로 (직접 고른 값은 그대로)
+ const[k,i,f]=p.split('.'),it=S[k]?.[i];
+ if(LOGS.includes(k)&&f=='m'&&(it.l==null||it.l===S.months[it.m]?.l)){it.l=v==null?null:S.months[v].l;const s=document.querySelector(`[data-p="${k}.${i}.l"]`);s.value=s.dataset.v=it.l??''}
+ set(p,v);paint();save();
+});
+document.addEventListener('focusin',e=>{if(e.target.dataset?.p)snap()});
+// 테마: 기본 / 파스텔. 고른 테마는 이 브라우저에 기억 (기록 데이터와 따로라 되돌리기·모두 지우기에 안 섞임)
+function theme(v){const r=document.documentElement;if(v=='chiikawa')v='pastel';if(v){r.dataset.theme=v;try{localStorage.setItem('rb-theme',v)}catch{}}for(const b of document.querySelectorAll('[data-act=theme]'))b.setAttribute('aria-pressed',b.dataset.v==r.dataset.theme)}
+// 탭: 누른 탭의 패널만 보이고, 화살표(위아래 · 좌우)로 옆 탭으로 옮김
+const TABS=[...document.querySelectorAll('[role=tab]')];
+function tab(t){for(const x of TABS){const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$(x.getAttribute('aria-controls')).hidden=!on}scrollTo(0,0)}
+document.addEventListener('keydown',e=>{const i=TABS.indexOf(e.target);if(i<0||!/^Arrow(Left|Right|Up|Down)$/.test(e.key))return;e.preventDefault();const n=TABS[(i+(/Right|Down/.test(e.key)?1:TABS.length-1))%TABS.length];n.focus();tab(n)});
+
+const start=()=>{
+ for(const k of[KEY,OLD]){try{const l=JSON.parse(localStorage.getItem(k));if(l&&l.s){S=norm(l.s);break}}catch{}}
+ $('bal').insertAdjacentHTML('beforeend',MON.map((_,i)=>`<button class="mc" data-act="mon" data-i="${i}"><span class="wa"><i></i></span><span class="la"><i></i></span><b>${i+1}</b></button>`).join(''));
+ $('areas').innerHTML=AREA.map((a,i)=>`<div><b>${a}</b><span>${AREA_EX[i]}</span></div>`).join('');
+ theme();render();$('st').textContent='이 브라우저에 저장됨';
+};
+start();
+}
+</script>
+</body>
+</html>
